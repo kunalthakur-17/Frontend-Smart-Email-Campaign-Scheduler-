@@ -25,6 +25,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { api } from "../api/client";
+import { formatCompletedAgo, formatStartsIn } from "../utils/dateUtils";
 import Pagination, { paginateItems } from "./Pagination";
 
 const DELAY_OPTIONS = [
@@ -286,6 +287,7 @@ export default function DashboardView({
       setName(draftTemplate.campaignName || draftTemplate.name);
       setSubject(draftTemplate.subject);
       setBodyContent(draftTemplate.bodyText);
+      setAttachments(draftTemplate.attachments || []);
       setStep(1);
       onClearDraftTemplate?.();
     }
@@ -1438,7 +1440,22 @@ export default function DashboardView({
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-xs text-slate-500">
-                        {formatDateTime(camp.started_at || camp.created_at)}
+                        <div>
+                          {formatDateTime(
+                            camp.scheduled_start_at || camp.started_at || camp.created_at
+                          )}
+                        </div>
+                        {camp.completed_at ? (
+                          <div className="text-[11px] font-semibold text-emerald-700 mt-0.5">
+                            {formatCompletedAgo(camp.completed_at)}
+                          </div>
+                        ) : (
+                          formatStartsIn(camp.scheduled_start_at) && (
+                            <div className="text-[11px] font-semibold text-blue-600 mt-0.5">
+                              {formatStartsIn(camp.scheduled_start_at)}
+                            </div>
+                          )
+                        )}
                       </td>
                       <td className="px-4 py-3.5 text-right relative">
                         <button

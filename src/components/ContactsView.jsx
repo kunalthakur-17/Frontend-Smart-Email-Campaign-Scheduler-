@@ -25,6 +25,7 @@ export default function ContactsView({ contacts, groups, onRefresh }) {
   const [importReport, setImportReport] = useState(null);
   const [cleanupReport, setCleanupReport] = useState(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [confirmDeleteGroupId, setConfirmDeleteGroupId] = useState(null);
   const [page, setPage] = useState(1);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -147,6 +148,21 @@ export default function ContactsView({ contacts, groups, onRefresh }) {
     }
   }
 
+  async function handleDeleteGroup(groupId) {
+    setError("");
+    setBusy(true);
+    try {
+      await api.deleteGroup(groupId);
+      if (selectedGroupId === groupId) setSelectedGroupId(null);
+      setConfirmDeleteGroupId(null);
+      await onRefresh();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleDeleteAllContacts() {
     setError("");
     setBusy(true);
@@ -236,17 +252,43 @@ export default function ContactsView({ contacts, groups, onRefresh }) {
                     <span className="text-xs bg-white px-2 py-0.5 rounded-full border border-slate-200">
                       {g.member_count}
                     </span>
-                    <button
-                      onClick={async () => {
-                        await api.deleteGroup(g.id);
-                        if (selectedGroupId === g.id) setSelectedGroupId(null);
-                        await onRefresh();
-                      }}
-                      className="text-slate-400 hover:text-rose-600 cursor-pointer"
-                      title="Delete group"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {confirmDeleteGroupId === g.id ? (
+                      <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] font-semibold text-rose-800">
+                          Delete &amp; emails?
+                        </span>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleDeleteGroup(g.id)}
+                          className="px-1.5 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-semibold cursor-pointer"
+                        >
+                          Yes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteGroupId(null)}
+                          className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 text-[10px] cursor-pointer"
+                        >
+                          No
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (g.member_count > 0) {
+                            setConfirmDeleteGroupId(g.id);
+                          } else {
+                            handleDeleteGroup(g.id);
+                          }
+                        }}
+                        className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                        title="Delete group and its emails from All Contacts"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}

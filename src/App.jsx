@@ -135,15 +135,23 @@ export default function App() {
             />
           )}
           {tab === "campaigns" && (
-            <CampaignsView campaigns={campaigns} onRefresh={loadWorkspaceData} />
+            <CampaignsView
+              campaigns={campaigns}
+              groups={groups}
+              senders={senders}
+              onRefresh={loadWorkspaceData}
+            />
           )}
           {tab === "templates" && (
             <TemplatesView
+              campaigns={campaigns}
+              onRefresh={loadWorkspaceData}
               onUseTemplate={(tpl) => {
                 setDraftTemplate({
                   campaignName: tpl.name,
                   subject: tpl.subject,
                   bodyText: tpl.bodyText,
+                  attachments: tpl.attachments || [],
                 });
                 setTab("dashboard");
               }}
@@ -152,7 +160,6 @@ export default function App() {
           {tab === "logs" && (
             <LogsView
               campaigns={campaigns}
-              senders={senders}
               initialCampaignId={logsCampaignId}
               onRefresh={loadWorkspaceData}
             />

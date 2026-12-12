@@ -1,0 +1,9 @@
+services:
+  frontend:
+    build:
+      context: .
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:5173"
